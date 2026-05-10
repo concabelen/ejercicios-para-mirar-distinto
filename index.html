@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Pequeños ejercicios para mirar distinto</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  min-height:100vh;
+  background: radial-gradient(circle at top, #2b2b2b 0%, #0d0d0d 65%);
+  color:#f3f3f3;
+  font-family:Georgia, serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+.noise{
+  position:fixed;
+  inset:0;
+  opacity:.04;
+  pointer-events:none;
+  background-image: repeating-radial-gradient(circle at 0 0,
+  rgba(255,255,255,.25) 0,
+  transparent 1px,
+  transparent 4px);
+}
+
+.container{
+  width:100%;
+  max-width:760px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+h1{
+  font-size:2.2rem;
+  font-weight:normal;
+  margin-bottom:10px;
+}
+
+.subtitle{
+  opacity:.65;
+  margin-bottom:25px;
+  line-height:1.5;
+}
+
+.card{
+  width:100%;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:30px;
+  padding:38px 32px;
+  min-height:320px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  backdrop-filter:blur(14px);
+}
+
+.mood{
+  font-size:.8rem;
+  letter-spacing:4px;
+  opacity:.45;
+  margin-bottom:18px;
+  text-transform:uppercase;
+}
+
+.challenge{
+  font-size:1.6rem;
+  line-height:1.5;
+  max-width:92%;
+}
+
+.rule{
+  margin-top:20px;
+  opacity:.5;
+  font-style:italic;
+  font-size:.95rem;
+}
+
+button{
+  margin-top:18px;
+  border:none;
+  background:#f3f3f3;
+  color:#111;
+  padding:15px 28px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:.2s ease;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+/* noise */
+.noise{
+  position:fixed;
+  inset:0;
+  opacity:.04;
+  pointer-events:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="noise"></div>
+
+<div class="container">
+
+<h1>Pequeños ejercicios para mirar distinto</h1>
+
+<p class="subtitle">
+La imagen aparece cuando bajás la velocidad.
+</p>
+
+<div class="card">
+
+<div class="mood" id="moodLabel">—</div>
+<div class="challenge" id="challenge">—</div>
+<div class="rule" id="rule">—</div>
+
+</div>
+
+<button onclick="generateCard()">Sacar carta</button>
+
+</div>
+
+<script>
+
+/* =========================
+   UTIL
+========================= */
+
+function random(arr){
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+/* =========================
+   HISTORY (ANTI REPETICIÓN)
+========================= */
+
+const HISTORY_KEY = "mirar_history";
+let history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+
+function pickMood(){
+
+  const moodsList = Object.keys(moods);
+
+  let mood;
+  let attempts = 0;
+
+  do {
+    mood = random(moodsList);
+    attempts++;
+  } while(history.slice(-5).includes(mood) && attempts < 20);
+
+  history.push(mood);
+
+  if(history.length > 30){
+    history.shift();
+  }
+
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+
+  return mood;
+}
+
+/* =========================
+   MOODS
+========================= */
+
+const moods = {
+
+melancolico:{
+  base:["una ventana empañada","una silla vacía","una cama deshecha"],
+  space:["en un interior silencioso","en un lugar donde alguien ya no está"],
+  light:["con luz suave","con sombras largas"],
+  tension:["como recuerdo visual","con sensación de ausencia"]
+},
+
+urbano:{
+  base:["un cartel desgastado","una esquina intervenida","un reflejo en vidrio"],
+  space:["en una calle activa","en un borde urbano"],
+  light:["con luz dura","con neones"],
+  tension:["con ruido visual","sin centro claro"]
+},
+
+extrano:{
+  base:["una sombra fuera de lugar","un objeto deformado","un reflejo imposible"],
+  space:["en un entorno cotidiano","en un espacio indefinido"],
+  light:["con luz irregular","con contraste extraño"],
+  tension:["como escena de sueño","sin lógica clara"]
+},
+
+intimo:{
+  base:["unas manos","una taza usada","una cama desordenada"],
+  space:["en un espacio personal","en un interior cercano"],
+  light:["con luz suave","con luz natural"],
+  tension:["con gesto mínimo","sin exposición directa"]
+},
+
+documental:{
+  base:["una rutina","una persona trabajando","un objeto usado"],
+  space:["en contexto real","en un espacio cotidiano"],
+  light:["con luz disponible","sin intervención"],
+  tension:["sin puesta en escena","como registro"]
+},
+
+abstracto:{
+  base:["una textura","una superficie","un reflejo"],
+  space:["sin contexto claro","fuera de lugar"],
+  light:["con luz plana","con contraste abstracto"],
+  tension:["sin referencia","como forma pura"]
+},
+
+cinematografico:{
+  base:["una puerta entreabierta","una calle vacía","una silueta"],
+  space:["en un escenario nocturno","en un espacio narrativo"],
+  light:["con luz dramática","con contraluz"],
+  tension:["como escena previa a algo","con espera"]
+}
+
+};
+
+/* =========================
+   RULES
+========================= */
+
+const rules = [
+  "No edites la imagen.",
+  "Una sola toma.",
+  "No repitas encuadre.",
+  "Usá luz disponible.",
+  "No revises inmediatamente.",
+  "Todo ocurre en pocos minutos."
+];
+
+/* =========================
+   GENERADOR
+========================= */
+
+function maybe(arr){
+  return Math.random() > 0.35 ? random(arr) : null;
+}
+
+function buildCard(moodName){
+
+  const m = moods[moodName];
+
+  let sentence = `Fotografiá ${random(m.base)}`;
+
+  const space = maybe(m.space);
+  const light = maybe(m.light);
+  const tension = maybe(m.tension);
+
+  if(space) sentence += ` ${space}`;
+  if(light) sentence += `, ${light}`;
+  if(tension) sentence += `, ${tension}`;
+
+  return {
+    mood:moodName,
+    challenge:sentence + ".",
+    rule:random(rules)
+  };
+
+}
+
+/* =========================
+   GENERATE
+========================= */
+
+function generateCard(){
+
+  const mood = pickMood();
+  const card = buildCard(mood);
+
+  document.getElementById("moodLabel").innerText = mood.toUpperCase();
+  document.getElementById("challenge").innerText = card.challenge;
+  document.getElementById("rule").innerText = card.rule;
+
+}
+
+generateCard();
+
+</script>
+
+</body>
+</html>
